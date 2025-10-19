@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Audio Whitelist Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center py-10">
+
+  <h1 class="text-3xl font-bold mb-6">🎵 Roblox Audio Whitelist Helper</h1>
+
+  <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-2xl">
+    <textarea id="usernames" class="w-full p-3 text-black rounded" rows="5" placeholder="Masukkan username Roblox (pisahkan dengan baris baru)..."></textarea>
+    <button id="generateBtn" class="bg-blue-600 hover:bg-blue-700 mt-4 px-4 py-2 rounded w-full">Generate Whitelist</button>
+  </div>
+
+  <div id="result" class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-2xl mt-6 hidden">
+    <h2 class="text-xl font-semibold mb-4">Daftar User Valid ✅</h2>
+    <pre id="output" class="bg-gray-700 p-3 rounded text-sm overflow-auto"></pre>
+    <button id="copyBtn" class="bg-green-600 hover:bg-green-700 mt-3 px-4 py-2 rounded w-full">Copy Semua Username</button>
+  </div>
+
+  <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-2xl mt-6">
+    <h2 class="text-xl font-semibold mb-4">🔗 Link Cepat ke Audio</h2>
+    <div id="audioLinks" class="space-y-2"></div>
+  </div>
+
+  <script>
+    const audioIds = [
+      // 💡 Masukkan semua ID audio kamu di sini
+      100661534743158, 76550386721409, 89975620366374, // dst...
+    ];
+
+    document.getElementById("generateBtn").onclick = async () => {
+      const names = document.getElementById("usernames").value.trim().split(/\n+/);
+      if (!names.length) return alert("Masukkan minimal satu username!");
+
+      const res = await fetch("/api/userid", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usernames: names })
+      });
+
+      const data = await res.json();
+      const valid = data.valid.map(u => u.username);
+
+      document.getElementById("result").classList.remove("hidden");
+      document.getElementById("output").textContent = valid.join(", ");
+
+      document.getElementById("copyBtn").onclick = () => {
+        navigator.clipboard.writeText(valid.join(", "));
+        alert("Username berhasil dicopy!");
+      };
+    };
+
+    // Buat daftar link cepat ke audio
+    const audioContainer = document.getElementById("audioLinks");
+    audioIds.forEach(id => {
+      const link = document.createElement("a");
+      link.href = `https://create.roblox.com/dashboard/creations/audio/${id}/collaborators`;
+      link.textContent = `Audio ID: ${id}`;
+      link.className = "block bg-gray-700 p-2 rounded hover:bg-gray-600";
+      link.target = "_blank";
+      audioContainer.appendChild(link);
+    });
+  </script>
+
+</body>
+</html>
